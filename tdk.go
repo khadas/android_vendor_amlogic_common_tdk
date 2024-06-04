@@ -8,7 +8,6 @@ import (
 )
 
 func init() {
-    fmt.Println("init: tdk");
     android.RegisterModuleType("libteec_go_defaults", libteec_DefaultsFactory)
     android.RegisterModuleType("libckteec_go_defaults", libckteec_DefaultsFactory)
     android.RegisterModuleType("libteec_sys_go_defaults", libteec_sys_DefaultsFactory)
@@ -43,14 +42,17 @@ func libteec_DefaultsFactory() (android.Module) {
         p.Proprietary = proptools.BoolPtr(true)
         p.Compile_multilib = proptools.StringPtr("both")
 
+        // Use TDK38 as default
+        if tdk_ver == "" {
+            tdk_ver = "TDK38"
+        }
+
         if (tdk_ver == "TDK24") || (tdk_ver == "TDK38") {
-            fmt.Println("libteec for", tdk_ver)
             p.Multilib.Lib32.Srcs = []string{"v3.8.0/ca_export_arm/lib_android/libteec.so"}
             p.Multilib.Lib32.Export_include_dirs = []string{"v3.8.0/ca_export_arm/include"}
             p.Multilib.Lib64.Srcs = []string{"v3.8.0/ca_export_arm64/lib_android/libteec.so"}
             p.Multilib.Lib64.Export_include_dirs = []string{"v3.8.0/ca_export_arm64/include"}
         } else if (tdk_ver == "TDK318") {
-            fmt.Println("libteec for", tdk_ver)
             p.Multilib.Lib32.Srcs = []string{"v3.18.0/ca_export_arm/lib_android/libteec.so"}
             p.Multilib.Lib32.Export_include_dirs = []string{"v3.18.0/ca_export_arm/include"}
             p.Multilib.Lib64.Srcs = []string{"v3.18.0/ca_export_arm64/lib_android/libteec.so"}
@@ -94,11 +96,14 @@ func libckteec_DefaultsFactory() (android.Module) {
         p.Compile_multilib = proptools.StringPtr("both")
         p.Shared_libs = []string{"libteec"}
 
+        // Use TDK38 as default
+        if tdk_ver == "" {
+            tdk_ver = "TDK38"
+        }
+
         if (tdk_ver == "TDK24") || (tdk_ver == "TDK38") {
-            fmt.Println("No libckteec for", tdk_ver)
             p.Enabled = proptools.BoolPtr(false)
         } else if (tdk_ver == "TDK318") {
-            fmt.Println("libckteec for", tdk_ver)
             p.Multilib.Lib32.Srcs = []string{"v3.18.0/ca_export_arm/lib_android/libckteec.so"}
             p.Multilib.Lib32.Export_include_dirs = []string{"v3.18.0/ca_export_arm/include"}
             p.Multilib.Lib64.Srcs = []string{"v3.18.0/ca_export_arm64/lib_android/libckteec.so"}
@@ -140,14 +145,17 @@ func libteec_sys_DefaultsFactory() (android.Module) {
         p.System_ext_specific = proptools.BoolPtr(true)
         p.Compile_multilib = proptools.StringPtr("both")
 
+        // Use TDK38 as default
+        if tdk_ver == "" {
+            tdk_ver = "TDK38"
+        }
+
         if (tdk_ver == "TDK24") || (tdk_ver == "TDK38") {
-            fmt.Println("libteec_sys for", tdk_ver)
             p.Multilib.Lib32.Srcs = []string{"v3.8.0/ca_export_arm/lib_android/libteec_sys.so"}
             p.Multilib.Lib32.Export_include_dirs = []string{"v3.8.0/ca_export_arm/include"}
             p.Multilib.Lib64.Srcs = []string{"v3.8.0/ca_export_arm64/lib_android/libteec_sys.so"}
             p.Multilib.Lib64.Export_include_dirs = []string{"v3.8.0/ca_export_arm64/include"}
         } else if (tdk_ver == "TDK318") {
-            fmt.Println("libteec_sys for", tdk_ver)
             p.Multilib.Lib32.Srcs = []string{"v3.18.0/ca_export_arm/lib_android/libteec_sys.so"}
             p.Multilib.Lib32.Export_include_dirs = []string{"v3.18.0/ca_export_arm/include"}
             p.Multilib.Lib64.Srcs = []string{"v3.18.0/ca_export_arm64/lib_android/libteec_sys.so"}
@@ -189,13 +197,16 @@ func tee_supplicant_DefaultsFactory() (android.Module) {
         p.Shared_libs = []string{"libteec"}
         p.Shared_libs = append(p.Shared_libs, "libcutils")
 
+        // Use TDK38 as default
+        if tdk_ver == "" {
+            tdk_ver = "TDK38"
+        }
+
         if (tdk_ver == "TDK24") || (tdk_ver == "TDK38") {
-            fmt.Println("tee-supplicant for", tdk_ver)
             p.Arch.Arm.Srcs = []string{"v3.8.0/ca_export_arm/bin_android/tee-supplicant"}
             p.Arch.Arm64.Srcs = []string{"v3.8.0/ca_export_arm64/bin_android/tee-supplicant"}
             p.Init_rc = []string{"v3.8.0/ca_export_arm/bin_android/tee-supplicant.rc"}
         } else if (tdk_ver == "TDK318") {
-            fmt.Println("tee-supplicant for", tdk_ver)
             p.Arch.Arm.Srcs = []string{"v3.18.0/ca_export_arm/bin_android/tee-supplicant"}
             p.Arch.Arm64.Srcs = []string{"v3.18.0/ca_export_arm64/bin_android/tee-supplicant"}
             p.Init_rc = []string{"v3.18.0/ca_export_arm/bin_android/tee-supplicant.rc"}
@@ -231,13 +242,10 @@ func tee_stest_DefaultsFactory() (android.Module) {
         tdk_ver := vconfig.String("tdk_version")
 
         if ctx.AConfig().Getenv("TARGET_BUILD_VARIANT") == "userdebug" {
-            fmt.Println("Build type is userdebug")
             p.Enabled = proptools.BoolPtr(true)
         } else if ctx.AConfig().Getenv("TARGET_BUILD_VARIANT") == "eng" {
-            fmt.Println("Build type is eng")
             p.Enabled = proptools.BoolPtr(true)
         } else if ctx.AConfig().Getenv("TARGET_BUILD_VARIANT") == "user" {
-            fmt.Println("Build type is user")
             p.Enabled = proptools.BoolPtr(false)
         } else {
             fmt.Println("Unknown build type")
@@ -247,12 +255,15 @@ func tee_stest_DefaultsFactory() (android.Module) {
         p.Proprietary = proptools.BoolPtr(true)
         p.Shared_libs = []string{"libteec"}
 
+        // Use TDK38 as default
+        if tdk_ver == "" {
+            tdk_ver = "TDK38"
+        }
+
         if (tdk_ver == "TDK24") || (tdk_ver == "TDK38") {
-            fmt.Println("tee_stest for", tdk_ver)
             p.Arch.Arm.Srcs = []string{"v3.8.0/ca_export_arm/bin_android/tee_stest"}
             p.Arch.Arm64.Srcs = []string{"v3.8.0/ca_export_arm64/bin_android/tee_stest"}
         } else if (tdk_ver == "TDK318") {
-            fmt.Println("tee_stest for", tdk_ver)
             p.Arch.Arm.Srcs = []string{"v3.18.0/ca_export_arm/bin_android/tee_stest"}
             p.Arch.Arm64.Srcs = []string{"v3.18.0/ca_export_arm64/bin_android/tee_stest"}
         } else {
